@@ -4,10 +4,9 @@ $DB_USER="root";
 $DB_PASSWORD="";
 $DB_NAME="immobiliare_vpv";
 
-// Da PHP 8.1 un errore di mysqli blocca la pagina: con questa riga execute() ritorna false e funziona l'if-else con il messaggio di ERRORE
 mysqli_report(MYSQLI_REPORT_OFF);
 
-// navbar del front-end (cartella php)
+// navbar del front-end
 function scriviNavBar(){
     echo('<nav class="navbar navbar-expand-lg bg-body-tertiary mb-2">
         <div class="container-fluid">
@@ -40,7 +39,7 @@ function scriviNavBar(){
     </nav>');
 }
 
-// navbar del back-end (cartella admin)
+// navbar del back-end
 function scriviNavBarAdmin(){
     echo('<nav class="navbar navbar-expand-lg bg-body-tertiary mb-2">
         <div class="container-fluid">

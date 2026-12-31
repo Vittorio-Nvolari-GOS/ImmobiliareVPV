@@ -8,13 +8,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Admin - Immobiliare V.P.V</title>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
     </head>
     <body>
         <div class="container mt-3 mb-3">
             <h1><p class="text-center">Immobiliare V.P.V</p></h1>
-            <!-- INIZIO della NAVBAR -->
-            <?php scriviNavBarAdmin(); ?>
-            <!-- FINE NAVBAR -->
+            <?php scriviNavBarAdmin(); ?>    <!-- FUNZIONE PER NAVBAR -->
 
             <!-- INIZIO BOTTONI GESTIONE TABELLA -->
             <div class="container text-end mb-2">
@@ -44,19 +43,19 @@
                                     <th scope="col">Nome</th>
                                     <th scope="col">Provincia</th>
                                     <th scope="col" class="d-none d-md-table-cell">Regione</th>
-                                    <th scope="col" class="text-end">Gestisci</th>
+                                    <th scope="col" class="text-center">Gestisci</th>
                                     </tr>
                                 </thead>
                                 <tbody>');
                                 while($record = $rs->fetch_assoc()){
                                     echo('<tr>
                                         <td class="d-none d-md-table-cell">'.$record['IDcitta'].'</td>
-                                        <td>'.htmlspecialchars($record['nome']).'</td>
-                                        <td>'.htmlspecialchars($record['provincia']).'</td>
-                                        <td class="d-none d-md-table-cell">'.htmlspecialchars($record['regione']).'</td>
-                                        <td class="text-end">
-                                            <a class="btn btn-outline-primary btn-sm mb-1" href="citta.php?scelta=formModificaCitta&idCitta='.$record['IDcitta'].'">Modifica</a>
-                                            <a class="btn btn-outline-danger btn-sm mb-1" href="citta.php?scelta=confermaCancellaCitta&idCitta='.$record['IDcitta'].'">Elimina</a>
+                                        <td>'.$record['nome'].'</td>
+                                        <td>'.$record['provincia'].'</td>
+                                        <td class="d-none d-md-table-cell">'.$record['regione'].'</td>
+                                        <td class="text-center">
+                                            <a class="btn btn-outline-primary btn-sm" href="citta.php?scelta=formModificaCitta&idCitta='.$record['IDcitta'].'"><i class="bi bi-pencil-fill"></i></a>
+                                            <a class="btn btn-outline-danger btn-sm" href="citta.php?scelta=cancellaCitta&idCitta='.$record['IDcitta'].'"><i class="bi bi-trash2-fill"></i></a>
                                         </td>
                                     </tr>');
                                 }
@@ -70,22 +69,15 @@
                         $db->close();
                         break;
                     }
-
                     case "formNuovaCitta":
                     case "formModificaCitta":{
-                        // stesso form per i due casi: vuoto se è nuovo, già compilato se è una modifica
+                        // stesso form per i due casi: vuoto se il record è nuovo, già compilato se lo modifico
                         $db = new mysqli($DB_HOST, $DB_USER, $DB_PASSWORD, $DB_NAME);
-                        $record = array("IDcitta" => 0, "nome" => "", "provincia" => "", "regione" => "");
-                        $titolo = "Nuova Città";
-                        $prossimaScelta = "inserisciNuovaCitta";
+                        $record = array("IDcitta"=>0, "nome"=>"", "provincia"=>"", "regione"=>"");
                         if($sc == "formModificaCitta"){
-                            $idCitta = (int)$_REQUEST['idCitta'];
-                            $stmt = $db->prepare("SELECT * FROM CITTA WHERE IDcitta=?");
-                            $stmt->bind_param("i", $idCitta);
-                            $stmt->execute();
-                            $record = $stmt->get_result()->fetch_assoc();
-                            $titolo = "Modifica Città";
-                            $prossimaScelta = "modificaCitta";
+                            $sql = "SELECT * FROM CITTA WHERE IDcitta=".(int)$_REQUEST['idCitta'];
+                            $rs = $db->query($sql);
+                            $record = $rs->fetch_assoc();
                         }
                         if($record == null){
                             echo('<div class="alert alert-warning" role="alert"><h4>Città non trovata!</h4></div>');
@@ -93,34 +85,32 @@
                             break;
                         }
                         ?>
-                        <h2><?php echo($titolo); ?></h2>
                         <form action="citta.php" method="post">
                             <div class="row">
                                 <div class="col-12 col-md-4">
                                     <div class="mb-3">
                                         <label for="inputNome" class="form-label">Nome</label>
-                                        <input type="text" class="form-control" id="inputNome" name="inputNome" maxlength="40" placeholder="es. Ostiglia" value="<?php echo(htmlspecialchars($record['nome'])); ?>" required>
+                                        <input type="text" class="form-control" id="inputNome" name="inputNome" placeholder="es. Ostiglia" value="<?php echo($record['nome']); ?>">
                                     </div>
                                 </div>
                                 <div class="col-12 col-md-4">
                                     <div class="mb-3">
                                         <label for="inputProvincia" class="form-label">Provincia</label>
-                                        <input type="text" class="form-control" id="inputProvincia" name="inputProvincia" maxlength="30" placeholder="es. Mantova" value="<?php echo(htmlspecialchars($record['provincia'])); ?>" required>
+                                        <input type="text" class="form-control" id="inputProvincia" name="inputProvincia" placeholder="es. Mantova" value="<?php echo($record['provincia']); ?>">
                                     </div>
                                 </div>
                                 <div class="col-12 col-md-4">
                                     <div class="mb-3">
                                         <label for="inputRegione" class="form-label">Regione</label>
-                                        <input type="text" class="form-control" id="inputRegione" name="inputRegione" maxlength="30" placeholder="es. Lombardia" value="<?php echo(htmlspecialchars($record['regione'])); ?>" required>
+                                        <input type="text" class="form-control" id="inputRegione" name="inputRegione" placeholder="es. Lombardia" value="<?php echo($record['regione']); ?>">
                                     </div>
                                 </div>
                             </div>
-                            <div class="row">
+                            <div class="row">   <!-- riga per i campi hidden e il bottone submit -->
                                 <div class="col text-center">
-                                    <input type="hidden" name="scelta" value="<?php echo($prossimaScelta); ?>">
+                                    <input type="hidden" name="scelta" value="salvaCitta">
                                     <input type="hidden" name="idCitta" value="<?php echo($record['IDcitta']); ?>">
                                     <button type="submit" class="btn btn-primary">Salva</button>
-                                    <a class="btn btn-outline-primary" href="citta.php?scelta=listaCitta" role="button">Annulla</a>
                                 </div>
                             </div>
                         </form>
@@ -128,84 +118,59 @@
                         $db->close();
                         break;
                     }
-
-                    case "inserisciNuovaCitta":
-                    case "modificaCitta":{
-                        // recupero i dati inseriti nel form (trim toglie gli spazi prima e dopo)
-                        $idCitta = (int)$_REQUEST['idCitta'];
-                        $nome = trim($_REQUEST['inputNome']);
-                        $provincia = trim($_REQUEST['inputProvincia']);
-                        $regione = trim($_REQUEST['inputRegione']);
-
-                        // controllo i dati: se $errore resta vuoto posso salvare
-                        $errore = "";
-                        if($nome == '' || $provincia == '' || $regione == '') $errore = "Tutti i campi sono obbligatori";
-                        else if(mb_strlen($nome) > 40 || mb_strlen($provincia) > 30 || mb_strlen($regione) > 30) $errore = "Testo troppo lungo";
+                    case "salvaCitta":{
+                        $idCitta = (int)$_REQUEST['idCitta'];    // 0 se il record è nuovo
+                        $nome = pulisci($_REQUEST['inputNome']);
+                        $provincia = pulisci($_REQUEST['inputProvincia']);
+                        $regione = pulisci($_REQUEST['inputRegione']);
 
                         $db = new mysqli($DB_HOST, $DB_USER, $DB_PASSWORD, $DB_NAME);
-                        if($errore == ""){
-                            if($sc == "inserisciNuovaCitta"){
-                                $stmt = $db->prepare("INSERT INTO CITTA(nome, provincia, regione) VALUES(?,?,?)");
+                        $errore = "";
+                        if($nome == "" || $provincia == "" || $regione == "") $errore = "Compila tutti i campi";
+                        else if(strlen($nome) > 40 || strlen($provincia) > 30 || strlen($regione) > 30) $errore = "Testo troppo lungo";
+
+                        if($errore != ""){
+                            echo('<div class="alert alert-warning text-center"><h3>'.$errore.'</h3></div>');
+                        }
+                        else{
+                            if($idCitta == 0){
+                                $sql = "INSERT INTO CITTA(nome, provincia, regione) VALUES(?,?,?)";
+                                $stmt = $db->prepare($sql);
                                 $stmt->bind_param("sss", $nome, $provincia, $regione);
                             }
                             else{
-                                $stmt = $db->prepare("UPDATE CITTA SET nome=?, provincia=?, regione=? WHERE IDcitta=?");
+                                $sql = "UPDATE CITTA SET nome=?, provincia=?, regione=? WHERE IDcitta=?";
+                                $stmt = $db->prepare($sql);
                                 $stmt->bind_param("sssi", $nome, $provincia, $regione, $idCitta);
                             }
-                            if(!$stmt->execute()){
-                                $errore = "ERRORE in salvataggio";
-                            }
-                        }
-
-                        if($errore == "")
-                            echo('<div class="alert alert-success text-center"><h3>Città salvata correttamente</h3></div>');
-                        else
-                            echo('<div class="alert alert-warning text-center"><h3>'.$errore.'</h3>
-                                <button type="button" class="btn btn-outline-primary" onclick="history.back()">Torna al form</button></div>');
-                        $db->close();
-                        break;
-                    }
-
-                    case "confermaCancellaCitta":{
-                        // chiedo conferma prima di cancellare
-                        $idCitta = (int)$_REQUEST['idCitta'];
-                        $db = new mysqli($DB_HOST, $DB_USER, $DB_PASSWORD, $DB_NAME);
-                        $stmt = $db->prepare("SELECT nome FROM CITTA WHERE IDcitta=?");
-                        $stmt->bind_param("i", $idCitta);
-                        $stmt->execute();
-                        $record = $stmt->get_result()->fetch_assoc();
-                        if($record == null){
-                            echo('<div class="alert alert-warning" role="alert"><h4>Città non trovata!</h4></div>');
-                        }
-                        else{
-                            echo('<form action="citta.php" method="post" class="text-center">
-                                <h4>Vuoi eliminare '.htmlspecialchars($record['nome']).'?</h4>
-                                <input type="hidden" name="scelta" value="cancellaCitta">
-                                <input type="hidden" name="idCitta" value="'.$idCitta.'">
-                                <button type="submit" class="btn btn-danger">Elimina</button>
-                                <a class="btn btn-outline-primary" href="citta.php?scelta=listaCitta" role="button">Annulla</a>
-                            </form>');
+                            if($stmt->execute())
+                                echo('<div class="alert alert-success text-center"><h3>Città salvata correttamente</h3></div>');
+                            else
+                                echo('<div class="alert alert-warning text-center"><h3>ERRORE in salvataggio</h3></div>');
                         }
                         $db->close();
                         break;
                     }
-
                     case "cancellaCitta":{
                         $idCitta = (int)$_REQUEST['idCitta'];
                         $db = new mysqli($DB_HOST, $DB_USER, $DB_PASSWORD, $DB_NAME);
-                        $sql = "DELETE FROM CITTA WHERE IDcitta=?";
-                        $stmt = $db->prepare($sql);
-                        $stmt->bind_param("i", $idCitta);
-                        $stmt->execute();
 
-                        // affected_rows: numero di righe cancellate
-                        if($stmt->affected_rows == 1)
-                            echo('<div class="alert alert-success text-center"><h3>Città cancellata</h3></div>');
-                        // 1451: errore di MySQL quando il record è ancora usato da una chiave esterna
-                        else if($stmt->errno == 1451)
-                            echo('<div class="alert alert-warning text-center"><h3>Non si può cancellare: ci sono immobili in questa città</h3></div>');
-                        else
-                            echo('<div class="alert alert-warning text-center"><h3>ERRORE in cancellazione</h3></div>');
+                        // se il record è ancora usato in IMMOBILI la chiave esterna non permette di cancellarlo
+                        $sql = "SELECT COUNT(*) AS totale FROM IMMOBILI WHERE IDcitta=".$idCitta;
+                        $rs = $db->query($sql);
+                        $record = $rs->fetch_assoc();
+                        if($record['totale'] > 0){
+                            echo('<div class="alert alert-warning text-center"><h3>Non puoi cancellarla: ci sono immobili in questa città</h3></div>');
+                        }
+                        else{
+                            $sql = "DELETE FROM CITTA WHERE IDcitta=?";
+                            $stmt = $db->prepare($sql);
+                            $stmt->bind_param("i", $idCitta);
+                            if($stmt->execute())
+                                echo('<div class="alert alert-success text-center"><h3>Città cancellata</h3></div>');
+                            else
+                                echo('<div class="alert alert-warning text-center"><h3>ERRORE in cancellazione</h3></div>');
+                        }
                         $db->close();
                         break;
                     }

@@ -13,14 +13,12 @@
     <body>
         <div class="container mt-3 mb-3">
             <h1><p class="text-center">Immobiliare V.P.V</p></h1>
-            <!-- INIZIO della NAVBAR -->
-            <?php scriviNavBar(); ?>
-            <!-- FINE NAVBAR -->
+            <?php scriviNavBar(); ?>    <!-- funzione della navbar -->
 
             <!-- INIZIO HELP -->
             <div class="alert alert-primary"><h1>Help</h1></div>
             <h3>Come cerco un immobile?</h3>
-            <p>Apri <a href="immobili.php?scelta=listaImmobili">Immobili</a>, scegli tipologia, città o metri quadri minimi e premi "Cerca". Puoi usare anche un solo filtro. Con "Azzera" rivedi tutti gli immobili.</p>
+            <p>Apri <a href="immobili.php?scelta=listaImmobili">Immobili</a>, scegli tipologia, città o metri quadri minimi e premi "Cerca". Puoi usare anche un solo filtro. Con "Azzera" togli i filtri.</p>
             <h3>Come vedo i dettagli di un immobile?</h3>
             <p>Nella lista premi il bottone con la lente: trovi le caratteristiche, i proprietari con la loro quota e il link a Google Maps.</p>
             <h3>Come vedo gli immobili di un proprietario?</h3>
