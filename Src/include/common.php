@@ -6,6 +6,12 @@ $DB_NAME="immobiliare_vpv";
 
 mysqli_report(MYSQLI_REPORT_OFF);
 
+function pulisci($testo){
+    $testo = str_replace('"', "", $testo);
+    $testo = str_replace("<", "", $testo);
+    return trim($testo);
+}
+
 // navbar del front-end
 function scriviNavBar(){
     echo('<nav class="navbar navbar-expand-lg bg-body-tertiary mb-2">
